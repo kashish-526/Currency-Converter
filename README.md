@@ -107,8 +107,11 @@ Free, no API key required. Updates every 24 hours.
 ## Commit History
 
 feat: HTML structure for currency converter
+
 feat: CSS styling and responsive design
+
 feat: async fetch, validation and error handling
+
 docs: README added
 
 ---
