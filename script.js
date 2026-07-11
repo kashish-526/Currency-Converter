@@ -1,10 +1,10 @@
-// API ka address
+// api address
 const API_URL = 'https://open.er-api.com/v6/latest/'
 
-// convert button pakda
+// convert btn
 let convertBtn = document.getElementById('convert-btn')
 
-// button click hone par ye chalega
+// btn click pr ye chalgea
 convertBtn.addEventListener('click', function() {
 
     // sabse pehle purani errors/results chhupao
@@ -12,7 +12,7 @@ convertBtn.addEventListener('click', function() {
     document.getElementById('error').setAttribute('hidden', '')
     document.getElementById('amount').classList.remove('error-field')
 
-    // input values lo
+    // input values
     let amount = document.getElementById('amount').value
     let fromCurrency = document.getElementById('from-currency').value
     let toCurrency = document.getElementById('to-currency').value
@@ -25,13 +25,13 @@ convertBtn.addEventListener('click', function() {
         return
     }
 
-    // analytics log
+    // analytics 
     console.log('[Analytics] User interacted with Currency Converter')
 
     // loading dikhao
     document.getElementById('loading').removeAttribute('hidden')
 
-    // API call karo
+    // api call
     fetchRates(amount, fromCurrency, toCurrency)
 })
 
@@ -39,10 +39,10 @@ convertBtn.addEventListener('click', function() {
 async function fetchRates(amount, from, to) {
 
     try {
-        // fetch karo from currency ke rates
+        // fetch from currency rates
         let response = await fetch(API_URL + from)
 
-        // response theek nahi aaya
+        // check response
         if (!response.ok) {
             throw new Error('API error')
         }
@@ -53,13 +53,13 @@ async function fetchRates(amount, from, to) {
         // to currency ki rate nikalo
         let rate = data.rates[to]
 
-        // calculate karo
+        // calculate
         let convertedAmount = amount * rate
 
         // loading chhupao
         document.getElementById('loading').setAttribute('hidden', '')
 
-        // result dikhao
+        // show result
         document.getElementById('result-text').textContent =
             amount + ' ' + from + ' = ' + convertedAmount.toFixed(2) + ' ' + to
 
