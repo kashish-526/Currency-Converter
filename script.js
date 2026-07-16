@@ -1,81 +1,171 @@
-// api address
-const API_URL = 'https://open.er-api.com/v6/latest/'
+
+const API_URL = "https://open.er-api.com/v6/latest/";
+
+// Elements
+const amountInput = document.getElementById("amount");
+const fromCurrency = document.getElementById("from-currency");
+const toCurrency = document.getElementById("to-currency");
+
+const convertBtn = document.getElementById("convert-btn");
+const swapBtn = document.getElementById("swap-btn");
+const clearBtn = document.getElementById("clear-btn");
+
+const loading = document.getElementById("loading");
+const resultBox = document.getElementById("result");
+const errorBox = document.getElementById("error");
+
+const guestAmount = document.getElementById("guest-amount");
+const resultText = document.getElementById("result-text");
+const exchangeRate = document.getElementById("exchange-rate");
+const lastUpdated = document.getElementById("last-updated");
+const errorText = document.getElementById("error-text");
+
+// sanitize inp
+
+function sanitizeInput(value) {
+
+    return String(value)
+        .replace(/[<>]/g, "")
+        .trim();
+
+}
+
+// hide msg
+
+function resetUI() {
+
+    resultBox.hidden = true;
+    errorBox.hidden = true;
+    loading.hidden = true;
+
+    amountInput.classList.remove("error-field");
+
+}
+
+// error
+
+function showError(message) {
+
+    loading.hidden = true;
+
+    errorText.textContent = message;
+
+    errorBox.hidden = false;
+
+}
+
+// swap currency
+
+swapBtn.addEventListener("click", () => {
+
+    const temp = fromCurrency.value;
+
+    fromCurrency.value = toCurrency.value;
+
+    toCurrency.value = temp;
+
+});
+
+// clear form
+
+clearBtn.addEventListener("click", () => {
+
+    amountInput.value = "";
+
+    fromCurrency.selectedIndex = 0;
+
+    toCurrency.selectedIndex = 0;
+
+    resetUI();
+
+});
 
 // convert btn
-let convertBtn = document.getElementById('convert-btn')
 
-// btn click pr ye chalgea
-convertBtn.addEventListener('click', function() {
+convertBtn.addEventListener("click", () => {
 
-    // sabse pehle purani errors/results chhupao
-    document.getElementById('result').setAttribute('hidden', '')
-    document.getElementById('error').setAttribute('hidden', '')
-    document.getElementById('amount').classList.remove('error-field')
+    resetUI();
 
-    // input values
-    let amount = document.getElementById('amount').value
-    let fromCurrency = document.getElementById('from-currency').value
-    let toCurrency = document.getElementById('to-currency').value
+    let amount = sanitizeInput(amountInput.value);
 
-    // validation — amount khali hai ya zero se kam
-    if (!amount || amount <= 0) {
-        document.getElementById('amount').classList.add('error-field')
-        document.getElementById('error-text').textContent = 'Please enter a valid amount'
-        document.getElementById('error').removeAttribute('hidden')
-        return
+    if (!amount || Number(amount) <= 0) {
+
+        amountInput.classList.add("error-field");
+
+        showError("Please enter a valid amount.");
+
+        return;
+
     }
 
-    // analytics 
-    console.log('[Analytics] User interacted with Currency Converter')
+    console.log(
+        "[Analytics] User interacted with Currency Converter"
+    );
 
-    // loading dikhao
-    document.getElementById('loading').removeAttribute('hidden')
+    // Loader show
+    loading.hidden = false;
 
-    // api call
-    fetchRates(amount, fromCurrency, toCurrency)
-})
+    fetchRates(
+        Number(amount),
+        fromCurrency.value,
+        toCurrency.value
+    );
 
-// API se rates laane ka function
+});
+
+// fetch api
+
 async function fetchRates(amount, from, to) {
 
     try {
-        // fetch from currency rates
-        let response = await fetch(API_URL + from)
 
-        // check response
+        const response = await fetch(API_URL + from);
+
         if (!response.ok) {
-            throw new Error('API error')
+
+            throw new Error("API Error");
+
         }
 
-        // JSON mein convert karo
-        let data = await response.json()
+        const data = await response.json();
 
-        // to currency ki rate nikalo
-        let rate = data.rates[to]
+        if (!data.rates || !data.rates[to]) {
 
-        // calculate
-        let convertedAmount = amount * rate
+            throw new Error("No exchange rate found.");
 
-        // loading chhupao
-        document.getElementById('loading').setAttribute('hidden', '')
+        }
 
-        // show result
-        document.getElementById('result-text').textContent =
-            amount + ' ' + from + ' = ' + convertedAmount.toFixed(2) + ' ' + to
+        const rate = data.rates[to];
 
-        document.getElementById('result').removeAttribute('hidden')
+        const converted = amount * rate;
 
-    } catch (error) {
+        loading.hidden = true;
 
-        // loading chhupao
-        document.getElementById('loading').setAttribute('hidden', '')
+        guestAmount.textContent =
+            amount + " " + from;
 
-        // error dikhao
-        document.getElementById('error-text').textContent =
-            'Service unavailable. Please check your connection.'
+        resultText.textContent =
+            converted.toFixed(2) + " " + to;
 
-        document.getElementById('error').removeAttribute('hidden')
+        exchangeRate.textContent =
+            "1 " + from + " = " +
+            rate.toFixed(4) + " " + to;
 
-        console.log('error aaya:', error)
+        lastUpdated.textContent =
+            new Date().toLocaleString();
+
+        resultBox.hidden = false;
+
     }
+
+    catch (error) {
+
+        console.error(error);
+
+        showError(
+            "Service unavailable. Please check your internet connection and try again."
+        );
+
+    }
+
 }
