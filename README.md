@@ -116,4 +116,4 @@ docs: README added
 
 ---
 
-Currency Converter — Prodesk IT Client Deliverable | Ticket ENG-38867
+Currency Converter — Prodesk IT Client Deliverable 
